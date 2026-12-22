@@ -1,0 +1,5 @@
+delivery,reviewed,orders,pct_of_group,avg_score
+On time,Before it arrived,181,0.2,3.94
+On time,After it arrived,89755,99.8,4.28
+Late,Before it arrived,4603,70.4,1.65
+Late,After it arrived,1931,29.6,3.70

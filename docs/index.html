@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Late deliveries dashboard</title>
+<meta name="description" content="Interactive dashboard on late deliveries at a Brazilian online marketplace. A person picks a state on a tile map and sees the late rate by month, review scores by lateness, a slider for a later promised date, and a sortable list of sellers to call. White page with a large orange-red area chart across the top.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f7efec);--mute:light-dark(#5d5654,#b5a7a2);--line:light-dark(#e4dfdd,#3a2f2b);--hot:#ff4a1c;--soft:light-dark(#f6f3f2,#1e1714);--cool:light-dark(#111,#f7efec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.2vw,64px);max-width:21ch}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:6px}
+p{margin:0;max-width:66ch}.mute{color:var(--mute)}
+.pad{padding-inline:max(5vw,16px)}
+.hero{position:relative;padding-top:clamp(24px,4vw,52px)}
+.top{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:flex-start}
+.top p{margin-top:14px;max-width:46ch}
+label{font-size:14px;color:var(--mute);display:block}
+select{font:600 16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);padding:9px 12px;min-height:44px;margin-top:4px;width:210px}
+#trend{display:block;width:100%;height:clamp(230px,30vw,380px);margin-top:12px;touch-action:pan-y}
+.figs{background:var(--hot);color:#160500;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding-block:22px 28px}
+.figs .big{font-size:clamp(34px,4.4vw,56px)}.figs span{display:block;font-size:15px;line-height:1.35;max-width:24ch;font-weight:500}
+section{padding-block:clamp(36px,5vw,72px)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px)}
+#map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:430px;margin-top:22px}
+#map button{aspect-ratio:1;border:0;font:600 clamp(13px,1.3vw,16px) "Instrument Sans",sans-serif;cursor:pointer;padding:0;line-height:1.15;color:#111}
+#map button small{display:block;font-weight:500;font-size:13px}
+#map button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.key{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-top:14px}.key i{width:22px;height:12px;display:block}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:12px;align-items:center;margin-top:12px}
+.row div{height:clamp(22px,2.6vw,34px)}.row div i{display:block;height:100%;background:var(--cool);border-radius:0 3px 3px 0}.row.late div i{background:var(--hot)}
+.row b{font-variant-numeric:tabular-nums}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:30px;border-top:2px solid var(--ink);padding-top:16px}
+.duo .big{font-size:48px}.duo span{display:block;max-width:26ch}
+.band{background:var(--soft)}
+.scroll{overflow-x:auto;margin-top:22px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th{padding:0;text-align:right;border-bottom:2px solid var(--ink);vertical-align:bottom}th:first-child,td:first-child{text-align:left}
+th button{all:unset;cursor:pointer;padding:10px 8px;font-weight:600;line-height:1.2;min-height:24px;box-sizing:border-box}th button:focus-visible{outline:3px solid var(--hot)}
+th[aria-sort] button{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--hot)}
+td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line)}
+td.x i{display:inline-block;height:10px;background:var(--hot);margin-right:8px;border-radius:2px 0 0 2px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;font-size:14px;line-height:1.35;opacity:0;z-index:9;white-space:pre-line}
+.act{background:#111;color:#f7efec}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,60px);margin-top:26px}
+h3{font-size:19px;line-height:1.25;margin:0 0 14px;font-weight:600}.three>div{border-top:3px solid var(--hot);padding-top:16px}.three .big{font-size:60px;color:var(--hot)}.three p{margin-top:8px}.three .fine{color:#b5a7a2;font-size:14px;margin-top:14px}.act label{color:#f7efec;font-size:16px}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);cursor:pointer}input:focus-visible{outline:3px solid var(--hot)}
+footer{font-size:14px;color:var(--mute);padding-block:28px 48px}footer p+p{margin-top:8px}a{color:inherit}
+@media(max-width:760px){.three,.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="pad top">
+    <div><h1 id="title">7% of orders arrive late. They get 36% of the one-star reviews.</h1>
+      <p class="mute">The chart shows the share of delivered orders that arrived after the promised date, by month of purchase, on the Brazilian marketplace Olist.</p></div>
+    <div><label for="state">Show</label><select id="state"></select></div>
+  </div>
+  <svg id="trend" role="img" aria-label="Late rate by month"></svg>
+  <div class="figs pad" id="figs"></div>
+</header>
+
+<section class="pad two">
+  <div>
+    <h2>Where orders run late</h2>
+    <p class="mute">Each tile is a state, placed roughly where it sits in Brazil. Pick one to filter the page.</p>
+    <div id="map"></div>
+    <div class="key"><span>Late</span><i style="background:#ffe1d8"></i>under 5%<i style="background:#ffab91"></i>5 to 10%<i style="background:#ff4a1c"></i>over 10%</div>
+  </div>
+  <div>
+    <h2>What a missed date does to the review</h2>
+    <p class="mute">Average score out of 5, by when the order arrived. <span id="where1"></span></p>
+    <div id="bands"></div>
+    <div class="duo" id="timing"></div>
+  </div>
+</section>
+
+<section class="act pad">
+  <h2>What I'd do first</h2>
+  <p>The slider follows the state you pick. The other two cover all of Brazil.</p>
+  <div class="three">
+    <div><h3>Move the promised date where it's too tight</h3>
+      <label for="later">Promise <b id="days"></b> later in <span id="where2"></span></label>
+      <input type="range" id="later" min="0" max="10" value="3">
+      <div class="big" id="saved"></div><p id="savedtext"></p>
+      <p class="fine">This can't show how many shoppers a later date would put off, so test it on part of the traffic.</p></div>
+    <div><h3>Ask for the review after delivery</h3>
+      <div class="big">4,603</div><p>customers reviewed a late order while they were still waiting for it. They gave 1.6 stars on average.</p>
+      <p>Customers who reviewed a late order once it had arrived gave 3.7.</p>
+      <p class="fine">The people who reviewed early may also have waited longest, so this needs a test too.</p></div>
+    <div><h3>Call 15 sellers</h3>
+      <div class="big">380</div><p>late orders beyond what you'd expect from the 15 sellers in the table below, given where they ship to.</p>
+      <p class="fine">Some of them rarely miss their handover deadline, so look at their carriers and routes too.</p></div>
+  </div>
+</section>
+
+<section class="pad band">
+  <h2>Sellers to call first</h2>
+  <p>Ranked by late orders beyond what their delivery states would explain. Only sellers with 100 or more orders. The state filter doesn't change this table.</p>
+  <div class="scroll"><table id="sellers"><thead><tr></tr></thead><tbody></tbody></table></div>
+</section>
+
+<footer class="pad">
+  <p>"Late" means delivered on a later calendar day than promised. Cancelled and undelivered orders aren't counted. Months with fewer than 20 orders are left blank.</p>
+  <p>Data: Brazilian E-Commerce Public Dataset by Olist (Kaggle, CC BY-NC-SA 4.0), September 2016 to August 2018.</p>
+</footer>
+<div id="tip"></div>
+
+<script src="data.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const names = {AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MG:'Minas Gerais',MS:'Mato Grosso do Sul',MT:'Mato Grosso',PA:'Pará',PB:'Paraíba',PE:'Pernambuco',PI:'Piauí',PR:'Paraná',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RO:'Rondônia',RR:'Roraima',RS:'Rio Grande do Sul',SC:'Santa Catarina',SE:'Sergipe',SP:'São Paulo',TO:'Tocantins'};
+const tiles = {RR:[1,2],AP:[1,4],AM:[2,2],PA:[2,3],MA:[2,4],CE:[2,5],RN:[2,6],AC:[3,1],RO:[3,2],TO:[3,3],PI:[3,4],PE:[3,5],PB:[3,6],MT:[4,2],GO:[4,3],BA:[4,4],SE:[4,5],AL:[4,6],MS:[5,2],DF:[5,3],MG:[5,4],ES:[5,5],PR:[6,2],SP:[6,3],RJ:[6,4],SC:[7,3],RS:[8,3]};
+const bandNames = ['8+ days early','1-7 days early','On the day','1-3 days late','4-7 days late','8+ days late'];
+const monthName = m => new Date(m + '-15T12:00').toLocaleDateString('en-US', {month:'short', year:'numeric'});
+const add = (rows, i) => rows.reduce((t, r) => t + r[i], 0);
+const pct = (a, b, d = 1) => b ? (100 * a / b).toFixed(d) + '%' : 'n/a';
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+let state = 'all', sort = {col: 5, dir: -1};
+const pick = rows => state === 'all' ? rows : rows.filter(r => r[0] === state);
+
+const sel = $('state');
+sel.append(new Option('All of Brazil', 'all'));
+Object.keys(names).sort((a, b) => names[a].localeCompare(names[b])).forEach(s => sel.append(new Option(names[s], s)));
+sel.onchange = () => { state = sel.value; draw(); };
+
+const tip = (text, e) => { const t = $('tip'); t.style.opacity = text ? 1 : 0; if (!text) return; t.textContent = text;
+  t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = Math.max(8, e.clientY - t.offsetHeight - 12) + 'px'; };
+
+const allMonths = [...new Set(DATA.months.map(r => r[1]))].filter(m => m >= '2017-01').sort();
+let points = [];
+
+function trend() {
+  const svg = $('trend'), W = svg.clientWidth, H = svg.clientHeight, rows = pick(DATA.months);
+  points = allMonths.map((m, i) => { const r = rows.filter(x => x[1] === m), n = add(r, 2);
+    return {m, n, late: add(r, 3), rate: n >= 20 ? add(r, 3) / n : null, x: i * W / (allMonths.length - 1)}; });
+  const top = Math.max(.2, ...points.map(p => p.rate || 0)) * 1.18, y = v => H - v / top * H;
+  let s = '', run = [];
+  const flush = () => { if (run.length) { const a = run[0], z = run.at(-1);
+    s += `<path fill="var(--hot)" d="M${a.x} ${H}` + run.map(p => `L${p.x} ${y(p.rate)}`).join('') + `L${z.x} ${H}Z"/>`; } run = []; };
+  points.forEach(p => p.rate == null ? flush() : run.push(p)); flush();
+  const step = top > .45 ? .2 : top > .3 ? .1 : .05;
+  for (let v = step; v < top; v += step) s += `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)" stroke-opacity=".13"/><text x="16" y="${y(v) - 5}" fill="var(--mute)" font-size="13">${Math.round(v * 100)}%</text>`;
+  points.forEach((p, i) => { if (p.x > 40 && p.x < W - 40 && i % (W < 700 ? 6 : 3) === 0) s += `<text x="${p.x}" y="${H - 10}" text-anchor="middle" font-size="13" font-weight="600" fill="#160500">${monthName(p.m)}</text>`; });
+  const peak = points.reduce((a, b) => (b.rate || 0) > (a.rate || 0) ? b : a);
+  if (peak.rate) { const end = peak.x > W * .6; s += `<text x="${Math.max(16, Math.min(W - 16, peak.x))}" y="${y(peak.rate) - 9}" text-anchor="${end ? 'end' : 'start'}" font-weight="600" font-size="16" fill="var(--ink)">${monthName(peak.m)}, ${pct(peak.late, peak.n)}</text>`; }
+const all = add(rows, 2), stars = add(rows, 6);
+  $('title').textContent = (state === 'all' ? '' : names[state] + ': ') + `${pct(add(rows, 3), all, 0)} of orders arrive late. They get ${pct(add(rows, 7), stars, 0)} of the one-star reviews.`;
+  svg.innerHTML = s + `<line id="cross" y1="0" y2="${H}" stroke="var(--ink)" stroke-width="1.5" visibility="hidden"/>`;
+}
+$('trend').onpointermove = e => { const p = points.reduce((a, b) => Math.abs(b.x - e.clientX) < Math.abs(a.x - e.clientX) ? b : a), c = $('cross');
+  c.setAttribute('x1', p.x); c.setAttribute('x2', p.x); c.setAttribute('visibility', 'visible');
+  tip(`${monthName(p.m)}\n${p.rate == null ? 'Fewer than 20 orders' : pct(p.late, p.n) + ' late'}\n${p.late.toLocaleString()} of ${p.n.toLocaleString()} orders`, e); };
+$('trend').onpointerleave = () => { $('cross').setAttribute('visibility', 'hidden'); tip(); };
+
+function figures() {
+  const r = pick(DATA.months), n = add(r, 2), late = add(r, 3);
+  $('figs').replaceChildren(...[[n.toLocaleString(), 'delivered orders'], [pct(late, n), 'arrived after the promised date'],
+    [pct(add(r, 7), add(r, 6), 0), 'of one-star reviews are for late orders'], [pct(add(r, 4), late, 0), 'of late orders were handed to the carrier on time']]
+    .map(([v, t]) => { const d = make('div'); d.append(make('div', v, 'big'), make('span', t)); return d; }));
+}
+
+function map() {
+  $('map').replaceChildren(...Object.entries(tiles).map(([s, [r, c]]) => {
+    const m = DATA.months.filter(x => x[0] === s), rate = add(m, 3) / add(m, 2), b = make('button', s);
+    b.style.cssText = `grid-area:${r}/${c};background:${rate < .05 ? '#ffe1d8' : rate < .1 ? '#ffab91' : '#ff4a1c'}`;
+    b.append(make('small', Math.round(rate * 100) + '%'));
+    b.setAttribute('aria-pressed', s === state);
+    b.setAttribute('aria-label', `${names[s]}, ${pct(add(m, 3), add(m, 2))} late`);
+    b.onpointermove = e => tip(`${names[s]}\n${pct(add(m, 3), add(m, 2))} late\n${add(m, 2).toLocaleString()} orders`, e);
+    b.onpointerleave = () => tip();
+    b.onclick = () => { state = state === s ? 'all' : s; sel.value = state; draw(); };
+    return b; }));
+}
+
+function reviews() {
+  $('where1').textContent = state === 'all' ? '' : names[state] + ' only.';
+  $('bands').replaceChildren(...bandNames.map((name, i) => {
+    const r = pick(DATA.lateness).filter(x => x[1] === i), n = add(r, 2), v = n ? add(r, 3) / n : 0;
+    const row = make('div', null, 'row' + (i > 2 ? ' late' : '')), bar = make('div'), fill = make('i');
+    fill.style.width = v / 5 * 100 + '%'; bar.append(fill);
+    row.append(make('span', name), bar, make('b', n ? v.toFixed(1) : 'n/a'));
+    row.onpointermove = e => tip(`${name}\n${n.toLocaleString()} orders`, e); row.onpointerleave = () => tip();
+    return row; }));
+  const t = pick(DATA.timing), before = t.filter(r => r[1]), after = t.filter(r => !r[1]), avg = r => add(r, 2) ? (add(r, 3) / add(r, 2)).toFixed(1) : 'n/a';
+  $('timing').replaceChildren(...[[avg(before), `when the customer reviewed a late order before it arrived (${pct(add(before, 2), add(t, 2), 0)} of late orders)`],
+    [avg(after), 'when they reviewed it after it arrived']].map(([v, x]) => { const d = make('div'); d.append(make('div', v, 'big'), make('span', x)); return d; }));
+}
+
+const sellers = DATA.sellers.map(r => [r[0], r[1], r[2], r[3], r[4], +(r[3] - r[4]).toFixed(1), r[5], r[6]]);
+const cols = ['Seller', 'State', 'Orders', 'Late', 'Expected late', 'Extra late', 'Missed handover deadline', 'Review score'];
+function table() {
+  const {col, dir} = sort, top = Math.max(...sellers.map(r => r[5]));
+  $('sellers').tHead.rows[0].replaceChildren(...cols.map((c, i) => { const th = make('th'), b = make('button', c);
+    if (i === col) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+    b.onclick = () => { sort = {col: i, dir: i === col ? -dir : i < 2 || i === 7 ? 1 : -1}; table(); }; th.append(b); return th; }));
+  $('sellers').tBodies[0].replaceChildren(...[...sellers].sort((a, b) => dir * (a[col] > b[col] ? 1 : a[col] < b[col] ? -1 : 0)).slice(0, 15).map(r => {
+    const tr = make('tr'); r.forEach((v, i) => { const td = make('td', null, i === 5 ? 'x' : '');
+      if (i === 5 && v > 0) { const bar = make('i'); bar.style.width = v / top * 70 + 'px'; td.append(bar); }
+      td.append(i === 6 ? v.toFixed(1) + '%' : i === 7 ? v.toFixed(2) : i === 4 || i === 5 ? v.toFixed(1) : typeof v === 'number' ? v.toLocaleString() : v); tr.append(td); });
+    return tr; }));
+}
+function promise() {
+  const n = +$('later').value, rows = pick(DATA.days_late), late = add(rows, 2), saved = add(rows.filter(r => r[1] <= n), 2), all = add(pick(DATA.months), 2);
+  $('days').textContent = n === 1 ? '1 day' : n + ' days'; $('where2').textContent = state === 'all' ? 'every state' : names[state];
+  $('saved').textContent = saved.toLocaleString();
+  $('savedtext').textContent = `fewer late orders, out of ${late.toLocaleString()}. The late rate goes from ${pct(late, all)} to ${pct(late - saved, all)}.`;
+}
+$('later').oninput = promise;
+function draw() { trend(); figures(); map(); reviews(); promise(); }
+draw(); table();
+const ro = new ResizeObserver(trend); ro.observe($('trend'));
+}
+</script>
+</body>
+</html>

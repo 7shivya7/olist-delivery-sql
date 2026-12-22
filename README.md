@@ -1,0 +1,64 @@
+# Late deliveries at an online marketplace
+
+What do late deliveries cost a marketplace in customer ratings, where do the delays start, and which sellers should someone call first? I answered that in PostgreSQL with about 99,000 real orders from Olist, a Brazilian marketplace, placed between 2016 and 2018.
+
+![The dashboard: late rate by month, with four headline figures](docs/preview.png)
+
+**Open `docs/index.html` in a browser for the interactive dashboard.** Pick a state on the map and the charts follow. A slider shows how many late orders a later promised date would have avoided.
+
+## What I found
+
+- **6.8% of delivered orders came after the promised date, and they got 36% of the one-star reviews.** Late orders average 2.3 stars. Orders that were on time average 4.3. If late orders were rated like the rest, there would be about 3,100 fewer one-star reviews out of 9,700.
+- **The broken promise matters, not only the wait.** Among orders that took 21 to 25 days, the on-time ones score 4.0 and the late ones 2.8.
+- **Most bad reviews for late orders are written before the parcel shows up.** 70% of late orders were reviewed while the customer was still waiting, and those average 1.6 stars. Late orders reviewed after they arrived average 3.7.
+- **It's mostly not the seller.** In 72% of late orders the seller handed the parcel over in time. When a seller does miss that deadline, though, the order is about four times as likely to be late (20.8% against 5.4%).
+- **Rio de Janeiro is the biggest problem.** 12.1% of its orders are late, which is about 660 more late orders than it would have at the national rate.
+- **Missed handovers are concentrated.** 100 sellers (3.4% of them) account for 54% of missed deadlines and 33% of orders.
+- **I can't show that late customers stop buying.** 1.3% of them ordered again within 180 days, against 1.8% of the others, but that's only 34 people. Very few customers come back either way.
+
+![Late rate by state, and review score by how late the order was](docs/preview-reviews.png)
+
+## What I'd do with this
+
+![Three actions, with the size of each one](docs/preview-actions.png)
+
+1. Hold the review request until the parcel is delivered, and message the customer first when an order is running late. I'd test this on some of the orders, because the people who reviewed early may also have had the worst delays.
+2. Promise a later date where it's too tight. Three more days everywhere would have meant 1,870 fewer late orders and a late rate of 4.8%. I'd start with the ten states where more than 10% of orders are late. The data can't show how many shoppers a later date would put off, so that needs a test too.
+3. Call the 15 sellers at the top of `results/08_seller_call_list.csv`. Together they have 380 more late orders than their delivery states would explain, so nobody is on the list only for shipping to far-away places.
+
+## How it's built
+
+```
+sql/raw        tables exactly like the source files, with keys and checks
+sql/staging    one-to-many tables rolled up to one row per order
+sql/marts      fct_delivered_orders and seller_scorecard, where "late" is defined once
+sql/tests      data tests that stop the run before any result is written
+sql/analysis   one file per question, each saving to results/
+```
+
+A few choices worth explaining:
+
+- **Items and reviews are rolled up before they're joined.** Orders can have several of each. Joining them directly would count those orders more than once and inflate every total.
+- **Lateness is counted in calendar days.** The customer is promised a day, so a parcel that arrives that evening is on time.
+- **Sellers are compared with what's expected of them.** Each order counts as late at the usual rate for the state it goes to. A seller's score is the difference between their real late orders and that sum.
+- **The dashboard gets counts and sums, not averages.** That way it can combine states and months and still show the right rate.
+
+Techniques used: window functions, `DISTINCT ON`, `FILTER`, `width_bucket`, `generate_series`, JSON output.
+
+## Run it
+
+You need PostgreSQL 14 or newer and `gzip` (on Windows, use WSL). From the project folder:
+
+```
+createdb olist
+psql -d olist -f run_all.sql
+```
+
+This rebuilds the tables, runs the tests, and rewrites `results/` and the dashboard's data.
+
+## Data and limits
+
+- Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) on Kaggle, licensed CC BY-NC-SA 4.0. I used [this GitHub copy](https://github.com/dujiaying/olist). The files here are compressed, the review comment text is removed, and I left out the location table. They stay under the same license.
+- The copy has 100,000 review rows. A newer download from Kaggle may have slightly different reviews.
+- The dataset is a sample of orders that got a review, so it can't say anything about customers who never left one.
+- "Late" means delivered on a later calendar day than the promised one. Orders that were cancelled or never arrived aren't counted, so the real picture is a bit worse.
