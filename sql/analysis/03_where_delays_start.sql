@@ -23,13 +23,11 @@ WITH by_state AS (
            avg(days_to_ship)                                    AS days_to_ship,
            avg(days_in_transit)                                 AS days_in_transit,
            avg(days_promised)                                   AS days_promised,
-           avg(score)                                           AS avg_score
+           avg(score)                                           AS avg_score,
+           sum(count(*) FILTER (WHERE is_late)) OVER ()
+               / sum(count(*)) OVER ()                          AS national_rate
     FROM marts.fct_delivered_orders
     GROUP BY customer_state
-),
-with_total AS (
-    SELECT *, sum(late_orders) OVER () / sum(orders) OVER ()    AS national_rate
-    FROM by_state
 )
 SELECT customer_state,
        orders,
@@ -40,7 +38,7 @@ SELECT customer_state,
        round(days_in_transit, 1)                     AS days_in_transit,
        round(days_promised, 1)                       AS days_promised,
        round(avg_score, 2)                           AS avg_score
-FROM with_total
+FROM by_state
 WHERE orders >= 300
 ORDER BY extra_late_orders DESC;
 \o

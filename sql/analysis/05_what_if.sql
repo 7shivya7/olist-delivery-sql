@@ -10,12 +10,12 @@ WITH worst_states AS (
 ),
 scenario AS (
     SELECT extra_days,
-           count(*)                                                    AS orders,
-           count(*) FILTER (WHERE d.days_late > 0)               AS late_now,
-           count(*) FILTER (WHERE d.days_late > e.extra_days)    AS late_then
-    FROM marts.fct_delivered_orders d
+           count(*)                                          AS orders,
+           count(*) FILTER (WHERE is_late)                   AS late_now,
+           count(*) FILTER (WHERE days_late > extra_days)    AS late_then
+    FROM marts.fct_delivered_orders
     JOIN worst_states USING (customer_state)
-    CROSS JOIN generate_series(0, 7) AS e(extra_days)
+    CROSS JOIN generate_series(0, 7) AS extra_days
     GROUP BY extra_days
 )
 SELECT extra_days,

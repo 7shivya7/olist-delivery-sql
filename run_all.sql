@@ -1,5 +1,6 @@
 -- Rebuilds everything. From the project folder:  psql -d olist -f run_all.sql
 \set ON_ERROR_STOP on
+\set QUIET on
 SET client_min_messages = warning;
 
 \echo Loading raw tables

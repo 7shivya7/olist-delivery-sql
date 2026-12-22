@@ -1,6 +1,6 @@
 -- Data tests. Each one counts rows that break a rule, so 0 is a pass.
 -- The run stops here if anything fails, before any results are written.
-CREATE SCHEMA IF NOT EXISTS tests;
+CREATE SCHEMA tests;
 
 CREATE TABLE tests.results AS
 SELECT 'orders file has the expected 99,441 rows' AS test,

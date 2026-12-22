@@ -1,5 +1,7 @@
 # Late deliveries at an online marketplace
 
+[![Rebuild](https://github.com/7shivya7/olist-delivery-sql/actions/workflows/rebuild.yml/badge.svg)](https://github.com/7shivya7/olist-delivery-sql/actions/workflows/rebuild.yml)
+
 What do late deliveries cost a marketplace in customer ratings, where do the delays start, and which sellers should someone call first? I answered that in PostgreSQL with about 99,000 real orders from Olist, a Brazilian marketplace, placed between 2016 and 2018.
 
 ![The dashboard: late rate by month, with four headline figures](docs/preview.png)
@@ -83,9 +85,15 @@ psql -d olist -f run_all.sql
 
 This rebuilds the tables, runs the tests, and rewrites `results/` and the dashboard's data.
 
+### Can anyone rebuild it?
+
+Yes. Nothing depends on my computer. **No approval or account is needed.** All the data this project uses is already in `data/`, so a download of this repository is enough. The original is on [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), but you don't need it to run anything.
+
+GitHub also rebuilds the project on a clean machine after every change, with PostgreSQL 14, 16 and 18, and fails if any result comes out different. The badge at the top shows the latest run.
+
 ## Data and limits
 
-- Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) on Kaggle, licensed CC BY-NC-SA 4.0. I used [this GitHub copy](https://github.com/dujiaying/olist). The files here are compressed, the review comment text is removed, and I left out the location table. They stay under the same license.
+- Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) on Kaggle, licensed CC BY-NC-SA 4.0. I used [this GitHub copy](https://github.com/dujiaying/olist). The files here are compressed, the review comment text is removed, and I left out the tables this project doesn't use (locations, products and payments). They stay under the same license.
 - The copy has 100,000 review rows. A newer download from Kaggle may have slightly different reviews.
 - The dataset is a sample of orders that got a review, so it can't say anything about customers who never left one.
 - "Late" means delivered on a later calendar day than the promised one. Orders that were cancelled or never arrived aren't counted, so the real picture is a bit worse.
@@ -95,3 +103,11 @@ This rebuilds the tables, runs the tests, and rewrites `results/` and the dashbo
 **Only for non-commercial use.** The data belongs to Olist and is shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). That covers the files in `data/` and what I made from them: `results/`, `docs/data.js` and the pictures. You can share or adapt them if you credit Olist, link the license, say what you changed, and keep the same license. You can't use them commercially.
 
 The results describe one marketplace from 2016 to 2018. Please don't apply them to other companies or to today.
+
+## Credit
+
+If you use this code or refer to it, you need to credit me and link to this repository:
+
+> Shivya (7shivya7). *Late deliveries at an online marketplace.* 2026. https://github.com/7shivya7/olist-delivery-sql
+
+This covers my own work: the SQL, the dashboard and the write-up. The data and the results made from it keep Olist's license, described above.

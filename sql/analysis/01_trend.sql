@@ -17,14 +17,13 @@ SELECT purchase_month,
        late_orders,
        round(100.0 * late_orders / orders, 1)       AS late_pct,
        round(100.0 * late_orders / orders
-             - lag(100.0 * late_orders / orders) OVER w, 1) AS late_pct_change,
+             - lag(100.0 * late_orders / orders) OVER (ORDER BY purchase_month), 1) AS late_pct_change,
        round(100.0 * sum(late_orders) OVER last3
                    / sum(orders)      OVER last3, 1) AS late_pct_3_month,
        round(avg_days_to_deliver, 1)                AS avg_days_to_deliver,
        round(avg_days_promised, 1)                  AS avg_days_promised,
        round(avg_score, 2)                          AS avg_score
 FROM monthly
-WINDOW w     AS (ORDER BY purchase_month),
-       last3 AS (ORDER BY purchase_month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)
+WINDOW last3 AS (ORDER BY purchase_month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)
 ORDER BY purchase_month;
 \o

@@ -22,17 +22,16 @@ SELECT 'const DATA = ' || json_build_object(
             GROUP BY customer_state, purchase_month
         ) m),
     'lateness', (
-        SELECT json_agg(json_build_array(customer_state, band, orders, score_sum) ORDER BY customer_state, band)
+        SELECT json_agg(json_build_array(customer_state, lateness_band, orders, score_sum)
+                        ORDER BY customer_state, lateness_band)
         FROM (
-            SELECT customer_state,
-                   CASE WHEN days_late <= -8 THEN 0 WHEN days_late < 0 THEN 1 WHEN days_late = 0 THEN 2
-                        WHEN days_late <= 3  THEN 3 WHEN days_late <= 7 THEN 4 ELSE 5 END AS band,
-                   count(*) AS orders, sum(score) AS score_sum
+            SELECT customer_state, lateness_band, count(*) AS orders, sum(score) AS score_sum
             FROM marts.fct_delivered_orders
             GROUP BY 1, 2
         ) b),
     'timing', (
-        SELECT json_agg(json_build_array(customer_state, reviewed_before_arrival, orders, score_sum))
+        SELECT json_agg(json_build_array(customer_state, reviewed_before_arrival, orders, score_sum)
+                        ORDER BY customer_state, reviewed_before_arrival)
         FROM (
             SELECT customer_state, reviewed_before_arrival, count(*) AS orders, sum(score) AS score_sum
             FROM marts.fct_delivered_orders

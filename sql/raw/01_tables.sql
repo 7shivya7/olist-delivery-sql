@@ -20,23 +20,6 @@ CREATE TABLE sellers (
     state       char(2) NOT NULL
 );
 
-CREATE TABLE products (
-    product_id          text PRIMARY KEY,
-    category            text,               -- Portuguese, missing for some
-    name_length         int,
-    description_length  int,
-    photos              int,
-    weight_g            int,
-    length_cm           int,
-    height_cm           int,
-    width_cm            int
-);
-
-CREATE TABLE category_translation (
-    category     text PRIMARY KEY,
-    category_en  text NOT NULL
-);
-
 CREATE TABLE orders (
     order_id       text PRIMARY KEY,
     customer_id    text NOT NULL REFERENCES customers,
@@ -51,7 +34,7 @@ CREATE TABLE orders (
 CREATE TABLE order_items (
     order_id     text NOT NULL REFERENCES orders,
     item_no      int  NOT NULL,
-    product_id   text NOT NULL REFERENCES products,
+    product_id   text NOT NULL,
     seller_id    text NOT NULL REFERENCES sellers,
     ship_by      timestamp NOT NULL,        -- seller's deadline to hand over
     price        numeric(10,2) NOT NULL,
@@ -59,17 +42,8 @@ CREATE TABLE order_items (
     PRIMARY KEY (order_id, item_no)
 );
 
-CREATE TABLE order_payments (
-    order_id      text NOT NULL REFERENCES orders,
-    payment_no    int  NOT NULL,
-    payment_type  text NOT NULL,
-    installments  int  NOT NULL,
-    amount        numeric(10,2) NOT NULL,
-    PRIMARY KEY (order_id, payment_no)
-);
-
--- review_id is not unique in the source (one review can cover several orders)
--- and an order can have more than one review, so there is no simple key here.
+-- One review can cover several orders, and one order can have several reviews,
+-- so the key needs both columns.
 CREATE TABLE order_reviews (
     review_id    text NOT NULL,
     order_id     text NOT NULL REFERENCES orders,
