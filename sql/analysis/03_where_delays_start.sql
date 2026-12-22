@@ -40,5 +40,5 @@ SELECT customer_state,
        round(avg_score, 2)                           AS avg_score
 FROM by_state
 WHERE orders >= 300
-ORDER BY extra_late_orders DESC;
+ORDER BY extra_late_orders DESC, customer_state;
 \o

@@ -24,21 +24,24 @@ FROM totals;
 -- March 2018 count, so that everyone has the full 180 days in the data.
 \o results/11_repeat_purchase.csv
 WITH purchases AS (
-    SELECT c.customer_unique_id, o.order_id,
-           row_number()         OVER w AS nth_order,
-           lead(o.purchased_at) OVER w AS next_purchase
+    SELECT c.customer_unique_id, o.order_id, o.purchased_at
     FROM raw.orders o
     JOIN raw.customers c USING (customer_id)
-    WINDOW w AS (PARTITION BY c.customer_unique_id ORDER BY o.purchased_at, o.order_id)
+),
+first_purchases AS (
+    SELECT DISTINCT ON (customer_unique_id) customer_unique_id, order_id
+    FROM purchases
+    ORDER BY customer_unique_id, purchased_at, order_id
 ),
 first_orders AS (
-    SELECT f.is_late,
-           coalesce(p.next_purchase <= f.delivered_at + INTERVAL '180 days'
-                    AND p.next_purchase > f.delivered_at, false) AS came_back
-    FROM purchases p
+    SELECT f.order_id, f.is_late,
+           bool_or(p.purchased_at > f.delivered_at
+                   AND p.purchased_at <= f.delivered_at + INTERVAL '180 days') AS came_back
+    FROM first_purchases
     JOIN marts.fct_delivered_orders f USING (order_id)
-    WHERE p.nth_order = 1
-      AND f.delivered_at < DATE '2018-03-01'
+    JOIN purchases p USING (customer_unique_id)
+    WHERE f.delivered_at < DATE '2018-03-01'
+    GROUP BY f.order_id, f.is_late
 ),
 rates AS (
     SELECT is_late, count(*) AS customers, count(*) FILTER (WHERE came_back) AS came_back,

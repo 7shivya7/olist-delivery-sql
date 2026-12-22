@@ -26,7 +26,7 @@ What do late deliveries cost a marketplace in customer ratings, where do the del
 - **It's mostly not the seller.** In 72% of late orders the seller handed the parcel over in time. When a seller does miss that deadline, though, the order is about four times as likely to be late (20.8% against 5.4%).
 - **Rio de Janeiro is the biggest problem.** 12.1% of its orders are late, which is about 660 more late orders than it would have at the national rate.
 - **Missed handovers are concentrated.** 100 sellers (3.4% of them) account for 54% of missed deadlines and 33% of orders.
-- **I can't show that late customers stop buying.** 1.3% of them ordered again within 180 days, against 1.8% of the others, but that's only 34 people. Very few customers come back either way.
+- **Late customers may come back a little less often, but the evidence is thin.** 1.4% of them ordered again within 180 days of getting their first order, against 1.9% of the others. That's only 36 people, and the difference is just outside what chance could explain. Very few customers come back either way.
 
 ![Late rate by state, and review score by how late the order was](docs/preview-reviews.png)
 
@@ -53,7 +53,7 @@ Every number above can be looked up in a file that the SQL writes. Running the p
 | Missed handovers by seller | `results/07_seller_concentration.csv` | `sql/analysis/04_sellers.sql` |
 | Customers who came back | `results/11_repeat_purchase.csv` | `sql/analysis/06_business_impact.sql` |
 
-These are patterns in past orders. They show what goes together, not what causes what. The recommendations are my own judgment and would need a test.
+These are patterns in past orders. They show what goes together, not what causes what. The recommendations are judgment calls and would need a test.
 
 ## How it's built
 
@@ -110,4 +110,4 @@ If you use this code or refer to it, you need to credit me and link to this repo
 
 > Shivya Kalra (7shivya7). *Late deliveries at an online marketplace.* 2026. https://github.com/7shivya7/olist-delivery-sql
 
-This covers my own work: the SQL, the dashboard and the write-up. The data and the results made from it keep Olist's license, described above.
+This covers what's in this repository: the SQL, the dashboard and the write-up. The data and the results made from it keep Olist's license, described above.
