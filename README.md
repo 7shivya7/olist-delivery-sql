@@ -108,6 +108,6 @@ The results describe one marketplace from 2016 to 2018. Please don't apply them 
 
 If you use this code or refer to it, you need to credit me and link to this repository:
 
-> Shivya (7shivya7). *Late deliveries at an online marketplace.* 2026. https://github.com/7shivya7/olist-delivery-sql
+> Shivya Kalra (7shivya7). *Late deliveries at an online marketplace.* 2026. https://github.com/7shivya7/olist-delivery-sql
 
 This covers my own work: the SQL, the dashboard and the write-up. The data and the results made from it keep Olist's license, described above.
