@@ -23,4 +23,5 @@ SET client_min_messages = warning;
 \i sql/analysis/04_sellers.sql
 \i sql/analysis/05_what_if.sql
 \i sql/analysis/06_business_impact.sql
+\i sql/analysis/07_headline_numbers.sql
 \i sql/dashboard_data.sql
